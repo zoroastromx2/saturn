@@ -13,7 +13,6 @@ export class ComparisonMode {
     this.earthMesh = null;
     this.earthRadius = 0;
     this.framingTarget = new THREE.Vector3();
-    this.isActive = false;
 
     this.initEarth();
   }
@@ -55,37 +54,6 @@ export class ComparisonMode {
     this.earthMesh.add(this.label);
 
     this.scene.add(this.earthMesh);
-  }
-
-  toggleComparison() {
-    this.isActive = !this.isActive;
-    this.earthMesh.visible = this.isActive;
-
-    if (this.isActive) {
-      this.triggerCinematicFraming();
-    } else {
-      this.resetCamera();
-    }
-  }
-
-  triggerCinematicFraming() {
-    // Encuadrar el disco completo de los anillos y la Tierra, no solo sus centros.
-    const leftEdge = -this.saturnSimulator.ringOuter;
-    const rightEdge = this.earthMesh.position.x + this.earthRadius;
-    const centerX = (leftEdge + rightEdge) / 2;
-
-    const verticalFov = THREE.MathUtils.degToRad(this.camera.fov);
-    const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * this.camera.aspect);
-    const halfWidth = ((rightEdge - leftEdge) / 2) * 1.15;
-    const halfHeight = this.saturnSimulator.eqRadius * 2.2;
-
-    const distanceForWidth = halfWidth / Math.tan(horizontalFov / 2);
-    const distanceForHeight = halfHeight / Math.tan(verticalFov / 2);
-    const requiredDistance = Math.max(distanceForWidth, distanceForHeight);
-
-    this.framingTarget.set(centerX, 0, 0);
-    this.camera.position.set(centerX, this.saturnSimulator.eqRadius * 2, requiredDistance);
-    this.camera.lookAt(this.framingTarget);
   }
 
   resetCamera() {

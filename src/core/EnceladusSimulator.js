@@ -66,9 +66,6 @@ export class EnceladusSimulator extends MoonSimulatorBase {
     this.positionAttribute = new THREE.BufferAttribute(this.positions, 3).setUsage(
       THREE.DynamicDrawUsage
     );
-    this.velocityAttribute = new THREE.BufferAttribute(this.velocities, 3).setUsage(
-      THREE.DynamicDrawUsage
-    );
     this.lifetimeAttribute = new THREE.BufferAttribute(this.lifetimes, 1).setUsage(
       THREE.DynamicDrawUsage
     );
@@ -77,7 +74,6 @@ export class EnceladusSimulator extends MoonSimulatorBase {
     );
 
     geometry.setAttribute('position', this.positionAttribute);
-    geometry.setAttribute('velocity', this.velocityAttribute);
     geometry.setAttribute('lifetime', this.lifetimeAttribute);
     geometry.setAttribute('maxLifetime', this.maxLifetimeAttribute);
 

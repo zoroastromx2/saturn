@@ -1,6 +1,7 @@
 // src/core/MinorMoonsSimulator.js
 import * as THREE from 'three';
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
+import { t } from './Localization.js';
 
 const MINOR_MOON_COUNT = 135;
 
@@ -16,7 +17,7 @@ export class MinorMoonsSimulator {
     this.flagshipData = [
       {
         name: 'Phoebe',
-        group: 'Grupo Nórdico',
+        groupKey: 'minor.group.norse',
         a: 23.5,
         e: 0.156,
         i: THREE.MathUtils.degToRad(175.2),
@@ -27,7 +28,7 @@ export class MinorMoonsSimulator {
       },
       {
         name: 'Albiorix',
-        group: 'Grupo Galo',
+        groupKey: 'minor.group.gallic',
         a: 29.4,
         e: 0.477,
         i: THREE.MathUtils.degToRad(34.0),
@@ -38,7 +39,7 @@ export class MinorMoonsSimulator {
       },
       {
         name: 'Kiviuq',
-        group: 'Grupo Inuit',
+        groupKey: 'minor.group.inuit',
         a: 20.16,
         e: 0.328,
         i: THREE.MathUtils.degToRad(45.7),
@@ -135,7 +136,7 @@ export class MinorMoonsSimulator {
     this.flagshipData.forEach((flagship) => {
       const div = document.createElement('div');
       div.className = 'celestial-label minor-group-label';
-      div.textContent = flagship.group;
+      div.textContent = t(flagship.groupKey);
 
       const labelObj = new CSS2DObject(div);
       labelObj.visible = false;
@@ -180,6 +181,12 @@ export class MinorMoonsSimulator {
   setLabelsVisible(visible) {
     this.groupLabels.forEach(({ obj }) => {
       obj.visible = Boolean(visible);
+    });
+  }
+
+  refreshLanguage() {
+    this.groupLabels.forEach(({ obj, data }) => {
+      obj.element.textContent = t(data.groupKey);
     });
   }
 }

@@ -495,19 +495,6 @@ export class AssetFetcher {
     }
   }
 
-  configureGalacticMap(texture) {
-    texture.colorSpace = THREE.LinearSRGBColorSpace;
-    texture.mapping = THREE.EquirectangularReflectionMapping;
-    texture.minFilter = THREE.LinearFilter;
-    texture.magFilter = THREE.LinearFilter;
-    texture.anisotropy = this.maxAnisotropy;
-    texture.wrapS = THREE.RepeatWrapping;
-    texture.wrapT = THREE.ClampToEdgeWrapping;
-    texture.generateMipmaps = false;
-    texture.needsUpdate = true;
-    return texture;
-  }
-
   loadTextureWithFallback(primaryPath, fallbackPath, fallbackTexture = WHITE_TEXTURE) {
     return this.loadTextureAsync(this.assetUrl(primaryPath))
       .catch(() => this.loadTextureAsync(this.assetUrl(fallbackPath)))

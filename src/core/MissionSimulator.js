@@ -705,9 +705,9 @@ export class MissionSimulator {
     );
     this.currentU = u;
 
-    this.probeGroup.position.copy(this.curve.getPointAt(u));
+    this.curve.getPointAt(u, this.probeGroup.position);
 
-    this.tempTangent.copy(this.curve.getTangentAt(u)).normalize();
+    this.curve.getTangentAt(u, this.tempTangent).normalize();
     this.tempRight.crossVectors(WORLD_UP, this.tempTangent);
     if (this.tempRight.lengthSq() < 1e-8) {
       this.tempRight.set(1, 0, 0);
@@ -819,7 +819,7 @@ export class MissionSimulator {
       case 'VELOCITY_VECTOR': {
         this.instrumentMount.getWorldPosition(this.tempInstrumentWorld);
         if (this.curve) {
-          this.tempOpticalTangent.copy(this.curve.getTangentAt(this.currentU)).normalize();
+          this.curve.getTangentAt(this.currentU, this.tempOpticalTangent).normalize();
           this.trajectoryGroup.getWorldQuaternion(this.tempOpticalQuaternion);
           this.tempOpticalTangent.applyQuaternion(this.tempOpticalQuaternion);
         } else {

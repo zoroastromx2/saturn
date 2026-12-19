@@ -432,7 +432,6 @@ async function bootstrapApp() {
     const labelsState = document.getElementById('labels-state');
     const orbitsState = document.getElementById('orbits-state');
     const audioState = document.getElementById('audio-state');
-    const languageState = document.getElementById('language-state');
     const hexagonState = document.getElementById('hexagon-state');
     const auroraState = document.getElementById('aurora-state');
     const timeSlider = document.getElementById('time-speed-slider');
@@ -705,7 +704,6 @@ async function bootstrapApp() {
         tourController.stop();
         flybyController?.stop();
         comparisonMode.earthMesh.visible = true;
-        comparisonMode.isActive = true;
         cameraController.focusOn(comparisonMode.earthMesh, 5.0);
       });
     }
@@ -823,7 +821,6 @@ async function bootstrapApp() {
 
     const updateLanguageState = () => {
       const activeLang = getLanguage();
-      if (languageState) languageState.textContent = t('language.code');
       if (languageBtn) languageBtn.dataset.activeLang = activeLang;
     };
 
@@ -1348,6 +1345,7 @@ async function bootstrapApp() {
       hyperionSim.label.element.textContent = t('body.hyperion');
       iapetusSim.label.element.textContent = t('body.iapetus');
       comparisonMode.label.element.textContent = t('body.earth');
+      minorMoonsSim?.refreshLanguage?.();
       if (missionSim?.activeMission && missionDescription) {
         const mission = missionSim.activeMission;
         missionDescription.textContent = `${mission.dateLabel} — ${resolveLocalized(mission.description, getLanguage())}`;

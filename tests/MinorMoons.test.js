@@ -3,8 +3,13 @@ import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { MinorMoonsSimulator } from '../src/core/MinorMoonsSimulator.js';
 import { AssetFetcher } from '../src/core/AssetFetcher.js';
+import { setLanguage } from '../src/core/Localization.js';
 
 globalThis.document = {
+  documentElement: { lang: '' },
+  title: '',
+  querySelectorAll: () => [],
+  dispatchEvent: () => {},
   createElement: () => ({
     style: {},
     setAttribute() {},
@@ -114,6 +119,26 @@ describe('MinorMoonsSimulator - Catálogo GPU de lunas irregulares', () => {
 
     sim.setLabelsVisible(false);
     sim.groupLabels.forEach(({ obj }) => expect(obj.visible).toBe(false));
+  });
+
+  it('debería actualizar las etiquetas de grupo al cambiar idioma', () => {
+    const sim = new MinorMoonsSimulator({ add() {} }, minorMoons);
+
+    setLanguage('en');
+    sim.refreshLanguage();
+    expect(sim.groupLabels.map(({ obj }) => obj.element.textContent)).toEqual([
+      'Norse Group',
+      'Gallic Group',
+      'Inuit Group'
+    ]);
+
+    setLanguage('es');
+    sim.refreshLanguage();
+    expect(sim.groupLabels.map(({ obj }) => obj.element.textContent)).toEqual([
+      'Grupo Nórdico',
+      'Grupo Galo',
+      'Grupo Inuit'
+    ]);
   });
 });
 

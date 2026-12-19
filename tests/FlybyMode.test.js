@@ -8,6 +8,7 @@ import {
 } from '../src/core/FlybyPathGenerator.js';
 import { FlybyController } from '../src/core/FlybyController.js';
 import { CameraController } from '../src/core/CameraController.js';
+import { CONSTANTS } from '../src/math/AstroScale.js';
 
 function createMoonMesh(name, radius, position = new THREE.Vector3(20, 0, 0)) {
   const geometry = new THREE.SphereGeometry(radius, 12, 12);
@@ -64,37 +65,52 @@ describe('FlybyPathGenerator', () => {
     expect(resolveTargetRadius(customMesh)).toBeCloseTo(customGeo.boundingSphere.radius, 5);
   });
 
-  it('enforces safe minimum clearance >= 1.48R across all profiles for Dione and Rhea', () => {
-    const dioneMesh = createMoonMesh('Dione', 0.056, new THREE.Vector3(37.7, 0, 0));
-    const rheaMesh = createMoonMesh('Rhea', 0.076, new THREE.Vector3(52.7, 0, 0));
+  it('enforces safe minimum clearance >= 1.48R across all moons, profiles and seeds', () => {
     const sunDirection = new THREE.Vector3(1, 0.35, 0.35).normalize();
+    const moonConstants = {
+      dione: CONSTANTS.DIONE,
+      rhea: CONSTANTS.RHEA,
+      titan: CONSTANTS.TITAN,
+      enceladus: CONSTANTS.ENCELADUS,
+      mimas: CONSTANTS.MIMAS,
+      tethys: CONSTANTS.TETHYS,
+      hyperion: CONSTANTS.HYPERION,
+      iapetus: CONSTANTS.IAPETUS
+    };
+    expect(Object.keys(moonConstants).sort()).toEqual([...FLYBY_MOON_KEYS].sort());
 
-    for (const [key, mesh] of [
-      ['dione', dioneMesh],
-      ['rhea', rheaMesh]
-    ]) {
+    for (const key of FLYBY_MOON_KEYS) {
+      const body = moonConstants[key];
+      const radius = body.RADIUS / 10000;
+      const orbitDistance = body.ORBIT_SEMI_MAJOR / 10000;
+      const mesh = createMoonMesh(key, radius, new THREE.Vector3(orbitDistance, 0, 0));
+
       for (let profileIndex = 0; profileIndex < FLYBY_PROFILES.length; profileIndex++) {
-        const path = generateFlybyPath({
-          targetMesh: mesh,
-          targetKey: key,
-          sunDirection,
-          profileIndex,
-          seed: 1 + profileIndex,
-          scaleFactor: 10000
-        });
+        for (const seed of [1, 2, 3]) {
+          const path = generateFlybyPath({
+            targetMesh: mesh,
+            targetKey: key,
+            sunDirection,
+            profileIndex,
+            seed,
+            scaleFactor: 10000
+          });
 
-        expect(path.trailPoints.length).toBe(73);
-        expect(path.periapsisRadius).toBeGreaterThanOrEqual(path.moonRadius * 1.48 - 1e-6);
-        expect(path.periapsisAltitudeKm).toBeGreaterThan(0);
+          expect(path.trailPoints.length).toBe(73);
+          expect(path.periapsisRadius).toBeGreaterThanOrEqual(path.moonRadius * 1.48 - 1e-6);
+          expect(path.periapsisAltitudeKm).toBeGreaterThan(0);
 
-        for (let i = 0; i <= 20; i++) {
-          const pt = path.curve.getPointAt(i / 20);
-          const look = path.lookCurve.getPointAt(i / 20);
-          expect(Number.isFinite(pt.x)).toBe(true);
-          expect(Number.isFinite(pt.y)).toBe(true);
-          expect(Number.isFinite(pt.z)).toBe(true);
-          expect(Number.isFinite(look.x)).toBe(true);
-          expect(pt.length()).toBeGreaterThanOrEqual(path.moonRadius * 1.48 - 1e-4);
+          for (let i = 0; i <= 20; i++) {
+            const pt = path.curve.getPointAt(i / 20);
+            const look = path.lookCurve.getPointAt(i / 20);
+            expect(Number.isFinite(pt.x)).toBe(true);
+            expect(Number.isFinite(pt.y)).toBe(true);
+            expect(Number.isFinite(pt.z)).toBe(true);
+            expect(Number.isFinite(look.x)).toBe(true);
+            expect(Number.isFinite(look.y)).toBe(true);
+            expect(Number.isFinite(look.z)).toBe(true);
+            expect(pt.length()).toBeGreaterThanOrEqual(path.moonRadius * 1.48 - 1e-4);
+          }
         }
       }
     }
