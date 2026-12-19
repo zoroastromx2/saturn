@@ -50,7 +50,16 @@ let scene, camera, renderer, composer, labelRenderer, controls, cameraController
 let saturnSim, titanSim, enceladusSim, mimasSim;
 let tethysSim, dioneSim, rheaSim, hyperionSim, iapetusSim;
 let sunSim, starfieldSim, solarLensFlare;
-let fRingSim, minorMoonsSim, diffuseRingsSim, missionSim, comparisonMode, telemetryController, statsController, orbitPathsController, tourController, flybyController;
+let fRingSim,
+  minorMoonsSim,
+  diffuseRingsSim,
+  missionSim,
+  comparisonMode,
+  telemetryController,
+  statsController,
+  orbitPathsController,
+  tourController,
+  flybyController;
 let audioEnabled = false;
 let orbitsEnabled = false;
 let timeScale = 1.0;
@@ -138,9 +147,7 @@ function updateInstrumentReadout(targetPosition) {
   const config = missionSim?.getActiveOpticalConfig();
   if (!config) return;
 
-  const filterSuffix = config.instrumentName.includes('Cassini ISS')
-    ? ' | FILTER: CL1+CL2'
-    : '';
+  const filterSuffix = config.instrumentName.includes('Cassini ISS') ? ' | FILTER: CL1+CL2' : '';
   if (instrumentName) {
     instrumentName.textContent = `${config.instrumentName}${filterSuffix}`;
   }
@@ -213,12 +220,9 @@ async function bootstrapApp() {
 
   composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  composer.addPass(new UnrealBloomPass(
-    new THREE.Vector2(window.innerWidth, window.innerHeight),
-    1.2,
-    0.5,
-    0.8
-  ));
+  composer.addPass(
+    new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.2, 0.5, 0.8)
+  );
   vintageOpticsPass = new ShaderPass(VintageOpticsShader);
   vintageOpticsPass.uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
   composer.addPass(vintageOpticsPass);
@@ -285,7 +289,13 @@ async function bootstrapApp() {
 
     titanSim = new TitanSimulator(scene, saturnSim, saturnSim.scaleFactor, assets, listener);
     titanSim.update(initialDaysSinceJ2000);
-    enceladusSim = new EnceladusSimulator(scene, saturnSim, saturnSim.scaleFactor, assets, listener);
+    enceladusSim = new EnceladusSimulator(
+      scene,
+      saturnSim,
+      saturnSim.scaleFactor,
+      assets,
+      listener
+    );
     enceladusSim.update(initialDaysSinceJ2000);
     mimasSim = new MimasSimulator(scene, saturnSim, saturnSim.scaleFactor, assets, listener);
     mimasSim.update(initialDaysSinceJ2000);
@@ -1235,9 +1245,7 @@ async function bootstrapApp() {
       if (activeMission && cameraController.isInstrumentLocked) {
         const config = missionSim.getActiveOpticalConfig();
         if (config) {
-          const filter = config.instrumentName.includes('Cassini ISS')
-            ? ' | FILTER: CL1+CL2'
-            : '';
+          const filter = config.instrumentName.includes('Cassini ISS') ? ' | FILTER: CL1+CL2' : '';
           const optics = cameraController.opticsEnabled ? '' : ' | RAW';
           instrumentName = `${config.instrumentName}${filter}${optics} | FOV ${camera.fov.toFixed(1)}°`;
         }
@@ -1393,9 +1401,8 @@ async function bootstrapApp() {
       .catch((error) => {
         console.warn('Error cargando activos en segundo plano:', error);
       });
-
   } catch (error) {
-    console.error("Error crítico durante el bootstrap:", error);
+    console.error('Error crítico durante el bootstrap:', error);
     document.body.innerHTML = `<h2 style="color:red; text-align:center;">${t('error.bootstrap')}</h2>`;
   }
 }
@@ -1512,19 +1519,12 @@ function tick() {
     sunSim.update(camera, saturnSim.sunDirection);
   }
   if (solarLensFlare) {
-    solarLensFlare.update(
-      camera,
-      saturnSim.sunDirection,
-      saturnSim.moonShadowPositions,
-      { instrumentLocked: Boolean(cameraController?.isInstrumentLocked) }
-    );
+    solarLensFlare.update(camera, saturnSim.sunDirection, saturnSim.moonShadowPositions, {
+      instrumentLocked: Boolean(cameraController?.isInstrumentLocked)
+    });
   }
   if (starfieldSim) {
-    starfieldSim.update(
-      camera,
-      saturnSim.sunDirection,
-      solarLensFlare?.lastVisibility ?? 1
-    );
+    starfieldSim.update(camera, saturnSim.sunDirection, solarLensFlare?.lastVisibility ?? 1);
   }
 
   if (telemetryController) {

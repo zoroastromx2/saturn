@@ -71,13 +71,15 @@ export function resolveTargetRadius(targetMesh) {
 }
 
 function buildLocalBasis(moonPosition, sunDirection, yawJitterRad) {
-  const toSaturn = moonPosition && moonPosition.lengthSq() > 1e-8
-    ? moonPosition.clone().negate().normalize()
-    : new THREE.Vector3(-1, 0, 0);
+  const toSaturn =
+    moonPosition && moonPosition.lengthSq() > 1e-8
+      ? moonPosition.clone().negate().normalize()
+      : new THREE.Vector3(-1, 0, 0);
 
-  const sunDir = sunDirection && sunDirection.lengthSq() > 1e-8
-    ? sunDirection.clone().normalize()
-    : new THREE.Vector3(1, 0.35, 0.35).normalize();
+  const sunDir =
+    sunDirection && sunDirection.lengthSq() > 1e-8
+      ? sunDirection.clone().normalize()
+      : new THREE.Vector3(1, 0.35, 0.35).normalize();
 
   // Base lateral axis perpendicular to the sun vector for high-contrast terminator passes.
   let up = WORLD_UP.clone();
@@ -135,7 +137,10 @@ function buildProfileControlPoints(profile, moonRadius, basis, seed) {
   if (profile.id === 'saturn-rise') {
     // Approach from anti-Saturn lit side, sweep around periapsis so Saturn rises behind limb.
     const antiSaturn = toSaturn.clone().negate();
-    const lateral = new THREE.Vector3().crossVectors(up, antiSaturn).normalize().multiplyScalar(sign);
+    const lateral = new THREE.Vector3()
+      .crossVectors(up, antiSaturn)
+      .normalize()
+      .multiplyScalar(sign);
     const makeSaturnPoint = (aW, lW, uW) =>
       new THREE.Vector3()
         .addScaledVector(antiSaturn, aW)

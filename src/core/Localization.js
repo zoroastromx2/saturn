@@ -121,25 +121,35 @@ const translations = {
     'tour.stop': 'Salir',
     'tour.stopAria': 'Salir del Modo Tour',
     'tour.stop.saturnOverview.title': 'Saturno · Vista orbital',
-    'tour.stop.saturnOverview.desc': 'Gigante gaseoso achatado con su sistema principal de anillos helados.',
+    'tour.stop.saturnOverview.desc':
+      'Gigante gaseoso achatado con su sistema principal de anillos helados.',
     'tour.stop.saturnHexagon.title': 'Hexágono Polar Norte',
-    'tour.stop.saturnHexagon.desc': 'Corriente en chorro hexagonal persistente de casi 30,000 km de diámetro.',
+    'tour.stop.saturnHexagon.desc':
+      'Corriente en chorro hexagonal persistente de casi 30,000 km de diámetro.',
     'tour.stop.ringsCassini.title': 'Anillos y División de Cassini',
-    'tour.stop.ringsCassini.desc': 'Bandas concéntricas de hielo esculpidas por resonancias gravitacionales.',
+    'tour.stop.ringsCassini.desc':
+      'Bandas concéntricas de hielo esculpidas por resonancias gravitacionales.',
     'tour.stop.mimas.title': 'Mimas · Cráter Herschel',
-    'tour.stop.mimas.desc': 'Luna interior marcada por un impacto gigante que abarca un tercio de su diámetro.',
+    'tour.stop.mimas.desc':
+      'Luna interior marcada por un impacto gigante que abarca un tercio de su diámetro.',
     'tour.stop.enceladus.title': 'Encélado · Criovolcanismo',
-    'tour.stop.enceladus.desc': 'Corteza blanca de hielo fresco con plumas de vapor sobre un océano subsuperficial.',
+    'tour.stop.enceladus.desc':
+      'Corteza blanca de hielo fresco con plumas de vapor sobre un océano subsuperficial.',
     'tour.stop.tethys.title': 'Tetis · Ithaca Chasma',
-    'tour.stop.tethys.desc': 'Esfera helada atravesada por un gran cañón tectónico de más de 2,000 km.',
+    'tour.stop.tethys.desc':
+      'Esfera helada atravesada por un gran cañón tectónico de más de 2,000 km.',
     'tour.stop.dione.title': 'Dione · Acantilados de hielo',
-    'tour.stop.dione.desc': 'Llanuras craterizadas cruzadas por fracturas brillantes en su hemisferio posterior.',
+    'tour.stop.dione.desc':
+      'Llanuras craterizadas cruzadas por fracturas brillantes en su hemisferio posterior.',
     'tour.stop.rhea.title': 'Rea · Tierras altas antiguas',
-    'tour.stop.rhea.desc': 'La segunda luna más grande de Saturno, densamente cubierta de cráteres brillantes.',
+    'tour.stop.rhea.desc':
+      'La segunda luna más grande de Saturno, densamente cubierta de cráteres brillantes.',
     'tour.stop.titan.title': 'Titán · Atmósfera de nitrógeno',
-    'tour.stop.titan.desc': 'Única luna con atmósfera densa dorada y mares superficiales de hidrocarburos.',
+    'tour.stop.titan.desc':
+      'Única luna con atmósfera densa dorada y mares superficiales de hidrocarburos.',
     'tour.stop.iapetus.title': 'Jápeto · Dicotomía bicolor',
-    'tour.stop.iapetus.desc': 'Contraste extremo entre polvo carbonáceo oscuro y tierras altas de hielo brillante.',
+    'tour.stop.iapetus.desc':
+      'Contraste extremo entre polvo carbonáceo oscuro y tierras altas de hielo brillante.',
     'flyby.badge': 'Modo Sobrevolar',
     'flyby.hudAria': 'Controles de sobrevuelo cinematográfico',
     'flyby.targetLabel': 'Luna',
@@ -285,25 +295,32 @@ const translations = {
     'tour.stop': 'Exit',
     'tour.stopAria': 'Exit Tour Mode',
     'tour.stop.saturnOverview.title': 'Saturn · Orbital Overview',
-    'tour.stop.saturnOverview.desc': 'Oblate gas giant framed by its expansive icy ring architecture.',
+    'tour.stop.saturnOverview.desc':
+      'Oblate gas giant framed by its expansive icy ring architecture.',
     'tour.stop.saturnHexagon.title': 'North Polar Hexagon',
-    'tour.stop.saturnHexagon.desc': 'Persistent six-sided polar jet stream spanning nearly 30,000 km.',
+    'tour.stop.saturnHexagon.desc':
+      'Persistent six-sided polar jet stream spanning nearly 30,000 km.',
     'tour.stop.ringsCassini.title': 'Rings & Cassini Division',
     'tour.stop.ringsCassini.desc': 'Concentric icy ringlets sculpted by orbital moon resonances.',
     'tour.stop.mimas.title': 'Mimas · Herschel Crater',
-    'tour.stop.mimas.desc': 'Innermost major moon scarred by a basin spanning a third of its width.',
+    'tour.stop.mimas.desc':
+      'Innermost major moon scarred by a basin spanning a third of its width.',
     'tour.stop.enceladus.title': 'Enceladus · Cryovolcanism',
-    'tour.stop.enceladus.desc': 'Bright water-ice crust venting plumes from a global subsurface ocean.',
+    'tour.stop.enceladus.desc':
+      'Bright water-ice crust venting plumes from a global subsurface ocean.',
     'tour.stop.tethys.title': 'Tethys · Ithaca Chasma',
     'tour.stop.tethys.desc': 'High-albedo icy world bisected by a 2,000 km tectonic rift valley.',
     'tour.stop.dione.title': 'Dione · Bright Ice Cliffs',
-    'tour.stop.dione.desc': 'Cratered plains etched with luminous chasmata fractures on the trailing side.',
+    'tour.stop.dione.desc':
+      'Cratered plains etched with luminous chasmata fractures on the trailing side.',
     'tour.stop.rhea.title': 'Rhea · Ancient Highlands',
-    'tour.stop.rhea.desc': 'Saturn’s second-largest moon, densely scarred by bright rayed impact craters.',
+    'tour.stop.rhea.desc':
+      'Saturn’s second-largest moon, densely scarred by bright rayed impact craters.',
     'tour.stop.titan.title': 'Titan · Dense Nitrogen Haze',
     'tour.stop.titan.desc': 'Only moon with a thick golden atmosphere and liquid hydrocarbon seas.',
     'tour.stop.iapetus.title': 'Iapetus · Two-Tone Dichotomy',
-    'tour.stop.iapetus.desc': 'Stark hemisphere contrast between dark carbonaceous dust and bright ice.',
+    'tour.stop.iapetus.desc':
+      'Stark hemisphere contrast between dark carbonaceous dust and bright ice.',
     'flyby.badge': 'Flyby Mode',
     'flyby.hudAria': 'Cinematic flyby controls',
     'flyby.targetLabel': 'Moon',

@@ -1,10 +1,6 @@
 // src/core/FlybyController.js
 import * as THREE from 'three';
-import {
-  FLYBY_MOON_KEYS,
-  FLYBY_PROFILES,
-  generateFlybyPath
-} from './FlybyPathGenerator.js';
+import { FLYBY_MOON_KEYS, FLYBY_PROFILES, generateFlybyPath } from './FlybyPathGenerator.js';
 
 const MAX_DELTA_SECONDS = 0.25;
 const ENTRY_BLEND_SECONDS = 1.35;
@@ -29,7 +25,9 @@ export class FlybyController {
   } = {}) {
     this.moonOrder = Array.isArray(moonOrder) && moonOrder.length > 0 ? moonOrder : FLYBY_MOON_KEYS;
     this.targetsByKey = targetsByKey;
-    this.sunDirection = sunDirection?.clone ? sunDirection.clone() : new THREE.Vector3(1, 0.35, 0.35);
+    this.sunDirection = sunDirection?.clone
+      ? sunDirection.clone()
+      : new THREE.Vector3(1, 0.35, 0.35);
     this.scaleFactor = scaleFactor;
     this.cameraController = cameraController;
     this.scene = scene;
@@ -335,7 +333,8 @@ export class FlybyController {
     const availableKeys = this.getActiveMoonKeys();
     if (availableKeys.length === 0) return null;
 
-    this.currentMoonIndex = (this.currentMoonIndex - 1 + availableKeys.length) % availableKeys.length;
+    this.currentMoonIndex =
+      (this.currentMoonIndex - 1 + availableKeys.length) % availableKeys.length;
     const prevKey = availableKeys[this.currentMoonIndex];
     if (this.selectedMoonKey !== 'auto') {
       this.selectedMoonKey = prevKey;
@@ -374,7 +373,10 @@ export class FlybyController {
 
     if (blendWeight < 1) {
       const targetStartU = this.elapsedSeconds / this.currentPath.durationSeconds;
-      this.currentPath.curve.getPointAt(Math.min(1, Math.max(0, targetStartU)), this.tempSplinePoint);
+      this.currentPath.curve.getPointAt(
+        Math.min(1, Math.max(0, targetStartU)),
+        this.tempSplinePoint
+      );
       this.tempSplinePoint.lerpVectors(this.entryStartOffset, this.tempSplinePoint, blendWeight);
       this.tempLookOffset.lerpVectors(this.entryStartLookOffset, this.tempLookOffset, blendWeight);
     }
