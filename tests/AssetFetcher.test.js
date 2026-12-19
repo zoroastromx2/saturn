@@ -67,6 +67,19 @@ describe('AssetFetcher - Resiliencia y reintentos de carga', () => {
     expect(assets.saturnAlbedo).toBeTruthy();
   });
 
+  it('debería devolver null si un modelo GLB falla sin abortar la app', async () => {
+    const fetcher = new AssetFetcher({
+      gltfLoader: {
+        load(_url, _onLoad, _onProgress, onError) {
+          onError(new Error('404 model'));
+        }
+      },
+      retryDelayMs: 0
+    });
+
+    expect(await fetcher.loadTitanModel()).toBeNull();
+  });
+
   it('debería respetar el límite de concurrencia al cargar los recursos', async () => {
     let active = 0;
     let maxObserved = 0;

@@ -31,8 +31,8 @@ npm install
 npm run dev        # Vite en http://localhost:3000
 npm run build      # Build estático en dist/
 npm run preview    # Sirve dist/ en local
-npm test           # 189 pruebas de Vitest
-npm run test:e2e   # 6 pruebas de humo en Chromium (npx playwright install chromium)
+npm test           # 190 pruebas de Vitest
+npm run test:e2e   # 12 pruebas de humo en Chromium (npx playwright install chromium)
 npm run test:visual # 5 capturas de regresión visual
 ```
 

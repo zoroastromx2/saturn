@@ -351,148 +351,54 @@ export class AssetFetcher {
     );
   }
 
-  async loadPioneerModel() {
+  loadOptionalModel(path, label) {
     if (typeof window === 'undefined' && !this.hasCustomGltfLoader) {
-      return null;
+      return Promise.resolve(null);
     }
 
-    try {
-      return await this.loadModel(this.assetUrl('models/pioneer_11.glb'));
-    } catch (error) {
+    return this.loadModel(this.assetUrl(path)).catch((error) => {
       console.warn(
-        'Modelo Pioneer 11 no disponible, usando sonda procedural:',
+        `Modelo ${label} no disponible, usando respaldo procedural:`,
         error?.message || error
       );
       return null;
-    }
+    });
   }
 
-  async loadVoyagerModel() {
-    if (typeof window === 'undefined' && !this.hasCustomGltfLoader) {
-      return null;
-    }
-
-    try {
-      return await this.loadModel(this.assetUrl('models/voyager_1.glb'));
-    } catch (error) {
-      console.warn(
-        'Modelo Voyager 1 no disponible, usando sonda procedural:',
-        error?.message || error
-      );
-      return null;
-    }
+  loadPioneerModel() {
+    return this.loadOptionalModel('models/pioneer_11.glb', 'Pioneer 11');
   }
 
-  async loadVoyager2Model() {
-    if (typeof window === 'undefined' && !this.hasCustomGltfLoader) {
-      return null;
-    }
-
-    try {
-      return await this.loadModel(this.assetUrl('models/voyager_2.glb'));
-    } catch (error) {
-      console.warn(
-        'Modelo Voyager 2 no disponible, usando sonda procedural:',
-        error?.message || error
-      );
-      return null;
-    }
+  loadVoyagerModel() {
+    return this.loadOptionalModel('models/voyager_1.glb', 'Voyager 1');
   }
 
-  async loadCassiniHuygensModel() {
-    if (typeof window === 'undefined' && !this.hasCustomGltfLoader) {
-      return null;
-    }
-
-    try {
-      return await this.loadModel(this.assetUrl('models/cassinihuygens.glb'));
-    } catch (error) {
-      console.warn(
-        'Modelo Cassini-Huygens no disponible, usando sonda procedural:',
-        error?.message || error
-      );
-      return null;
-    }
+  loadVoyager2Model() {
+    return this.loadOptionalModel('models/voyager_2.glb', 'Voyager 2');
   }
 
-  async loadHuygensModel() {
-    if (typeof window === 'undefined' && !this.hasCustomGltfLoader) {
-      return null;
-    }
-
-    try {
-      return await this.loadModel(this.assetUrl('models/Huygens.glb'));
-    } catch (error) {
-      console.warn(
-        'Modelo Huygens no disponible, usando sonda procedural:',
-        error?.message || error
-      );
-      return null;
-    }
+  loadCassiniHuygensModel() {
+    return this.loadOptionalModel('models/cassinihuygens.glb', 'Cassini-Huygens');
   }
 
-  async loadTitanModel() {
-    if (typeof window === 'undefined' && !this.hasCustomGltfLoader) {
-      return null;
-    }
-
-    try {
-      return await this.loadModel(this.assetUrl('models/titan.glb'));
-    } catch (error) {
-      console.warn(
-        'Modelo Titan no disponible, usando esfera procedural:',
-        error?.message || error
-      );
-      return null;
-    }
+  loadHuygensModel() {
+    return this.loadOptionalModel('models/Huygens.glb', 'Huygens');
   }
 
-  async loadMimasModel() {
-    if (typeof window === 'undefined' && !this.hasCustomGltfLoader) {
-      return null;
-    }
-
-    try {
-      return await this.loadModel(this.assetUrl('models/mimas.glb'));
-    } catch (error) {
-      console.warn(
-        'Modelo Mimas no disponible, usando esfera procedural:',
-        error?.message || error
-      );
-      return null;
-    }
+  loadTitanModel() {
+    return this.loadOptionalModel('models/titan.glb', 'Titan');
   }
 
-  async loadEnceladusModel() {
-    if (typeof window === 'undefined' && !this.hasCustomGltfLoader) {
-      return null;
-    }
-
-    try {
-      return await this.loadModel(this.assetUrl('models/enceladus.glb'));
-    } catch (error) {
-      console.warn(
-        'Modelo Enceladus no disponible, usando esfera procedural:',
-        error?.message || error
-      );
-      return null;
-    }
+  loadMimasModel() {
+    return this.loadOptionalModel('models/mimas.glb', 'Mimas');
   }
 
-  async loadHyperionModel() {
-    if (typeof window === 'undefined' && !this.hasCustomGltfLoader) {
-      return null;
-    }
+  loadEnceladusModel() {
+    return this.loadOptionalModel('models/enceladus.glb', 'Enceladus');
+  }
 
-    try {
-      return await this.loadModel(this.assetUrl('models/hyperion.glb'));
-    } catch (error) {
-      console.warn(
-        'Modelo Hyperion no disponible, usando esfera procedural:',
-        error?.message || error
-      );
-      return null;
-    }
+  loadHyperionModel() {
+    return this.loadOptionalModel('models/hyperion.glb', 'Hyperion');
   }
 
   loadTextureWithFallback(primaryPath, fallbackPath, fallbackTexture = WHITE_TEXTURE) {

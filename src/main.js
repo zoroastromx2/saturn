@@ -202,62 +202,62 @@ async function bootstrapApp() {
     });
   }
 
-  // 1. Configuración base de Three.js
-  const canvas = document.querySelector('#webgl-canvas');
   try {
+    // 1. Configuración base de Three.js
+    const canvas = document.querySelector('#webgl-canvas');
     renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    // Fundamental para evitar que las texturas en sRGB se vean deslavadas
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+
+    scene = new THREE.Scene();
+
+    // La cámara se configura inicialmente para encuadrar a Saturno.
+    // La distancia real se fija tras construir el simulador con sus unidades.
+    camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000000);
+    camera.position.set(0, 18, 28);
+    listener = new THREE.AudioListener();
+    camera.add(listener);
+
+    controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    cameraController = new CameraController(camera, controls, { reducedMotion });
+    watchReducedMotion((nextReduced) => {
+      reducedMotion = nextReduced;
+      cameraController?.setReducedMotion(nextReduced);
+      flybyController?.setReducedMotion(nextReduced);
+      tourController?.setReducedMotion(nextReduced);
+    });
+
+    composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    composer.addPass(
+      new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.2, 0.5, 0.8)
+    );
+    vintageOpticsPass = new ShaderPass(VintageOpticsShader);
+    vintageOpticsPass.uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
+    composer.addPass(vintageOpticsPass);
+    composer.addPass(new OutputPass());
+    cameraController.setOpticsPass(vintageOpticsPass);
+
+    labelRenderer = new CSS2DRenderer();
+    labelRenderer.setSize(window.innerWidth, window.innerHeight);
+    labelRenderer.domElement.style.position = 'absolute';
+    labelRenderer.domElement.style.top = '0px';
+    labelRenderer.domElement.style.left = '0px';
+    labelRenderer.domElement.style.pointerEvents = 'none';
+    labelRenderer.domElement.style.zIndex = '5';
+    document.body.appendChild(labelRenderer.domElement);
   } catch (error) {
     showBootstrapError(error);
     return;
   }
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  // Fundamental para evitar que las texturas en sRGB se vean deslavadas
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.0;
-
-  scene = new THREE.Scene();
-
-  // La cámara se configura inicialmente para encuadrar a Saturno.
-  // La distancia real se fija tras construir el simulador con sus unidades.
-  camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000000);
-  camera.position.set(0, 18, 28);
-  listener = new THREE.AudioListener();
-  camera.add(listener);
-
-  controls = new OrbitControls(camera, renderer.domElement);
-  controls.enableDamping = true;
-  cameraController = new CameraController(camera, controls, { reducedMotion });
-  watchReducedMotion((nextReduced) => {
-    reducedMotion = nextReduced;
-    cameraController?.setReducedMotion(nextReduced);
-    flybyController?.setReducedMotion(nextReduced);
-    tourController?.setReducedMotion(nextReduced);
-  });
-
-  composer = new EffectComposer(renderer);
-  composer.addPass(new RenderPass(scene, camera));
-  composer.addPass(
-    new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 1.2, 0.5, 0.8)
-  );
-  vintageOpticsPass = new ShaderPass(VintageOpticsShader);
-  vintageOpticsPass.uniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
-  composer.addPass(vintageOpticsPass);
-  composer.addPass(new OutputPass());
-  cameraController.setOpticsPass(vintageOpticsPass);
-  const snapshotExporter = new SnapshotExporter();
-
-  labelRenderer = new CSS2DRenderer();
-  labelRenderer.setSize(window.innerWidth, window.innerHeight);
-  labelRenderer.domElement.style.position = 'absolute';
-  labelRenderer.domElement.style.top = '0px';
-  labelRenderer.domElement.style.left = '0px';
-  labelRenderer.domElement.style.pointerEvents = 'none';
-  labelRenderer.domElement.style.zIndex = '5';
-  document.body.appendChild(labelRenderer.domElement);
 
   try {
+    const snapshotExporter = new SnapshotExporter();
     // 2. Fase 0: cargar los activos mínimos para el primer frame
     const maxAnisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
     const maxTextureSize = renderer.capabilities.maxTextureSize ?? null;
@@ -984,7 +984,13 @@ async function bootstrapApp() {
     if (audioBtn) {
       audioBtn.addEventListener('click', async () => {
         if (listener.context.state === 'suspended') {
-          await listener.context.resume();
+          try {
+            await listener.context.resume();
+          } catch (error) {
+            console.warn('Audio opcional no disponible:', error);
+            updateAudioButton();
+            return;
+          }
         }
 
         if (audioEnabled) {
@@ -1219,10 +1225,8 @@ async function bootstrapApp() {
 
     if (missionSelector) {
       missionSelector.addEventListener('change', () => {
-        if (missionSelector.value) {
-          tourController?.stop();
-          flybyController?.stop();
-        }
+        tourController?.stop();
+        flybyController?.stop();
         selectMission(missionSelector.value);
       });
     }
