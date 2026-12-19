@@ -130,4 +130,21 @@ describe('Enceladus GLB - Superficie, textura y escala orbital', () => {
 
     expect(capturedDistance).toBeCloseTo(simulator.radius * 5, 6);
   });
+
+  it('debería mantener la pluma unida a la luna cuando Encélado se desplaza', () => {
+    const scene = new THREE.Scene();
+    const simulator = new EnceladusSimulator(scene, createSaturnSimulator(), 10000, {});
+
+    simulator.update(0, 0.016);
+    const initialMoonX = simulator.ringSourcePosition.x;
+    const initialParticles = Array.from(simulator.positions.subarray(0, 30));
+
+    simulator.update(0.1, 0.001);
+    const moonDx = simulator.ringSourcePosition.x - initialMoonX;
+
+    expect(Math.abs(moonDx)).toBeGreaterThan(0.01);
+    for (let i = 0; i < 10; i += 1) {
+      expect(simulator.positions[i * 3]).toBeCloseTo(initialParticles[i * 3] - moonDx, 3);
+    }
+  });
 });

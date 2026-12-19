@@ -46,7 +46,9 @@ export class SnapshotExporter {
     const glCanvas = composer.renderer.domElement;
     const width = glCanvas.width;
     const height = glCanvas.height;
-    const footerHeight = 90;
+    const fontSize = Math.max(11, Math.round(width * 0.008));
+    const lineHeight = Math.round(fontSize * 1.35);
+    const footerHeight = Math.max(90, lineHeight * 3 + Math.round(fontSize * 1.5));
     const output = document.createElement('canvas');
     output.width = width;
     output.height = height + footerHeight;
@@ -96,9 +98,8 @@ export class SnapshotExporter {
     const camY = (camera.position.y / saturnEqRadius).toFixed(3);
     const camZ = (camera.position.z / saturnEqRadius).toFixed(3);
 
-    const fontSize = Math.max(11, Math.round(width * 0.008));
-    const lineHeight = Math.round(fontSize * 1.35);
-    const startY = footerTop + Math.round((footerHeight - lineHeight * 2) * 0.5);
+    const startY =
+      footerTop + Math.round((footerHeight - lineHeight * 3) * 0.5) + Math.round(lineHeight * 0.5);
     const fontFamily = '"JetBrains Mono", "Courier New", monospace';
     const fonts = {
       bold: `600 ${fontSize}px ${fontFamily}`,

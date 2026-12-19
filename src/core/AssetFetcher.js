@@ -191,10 +191,6 @@ export class AssetFetcher {
     this.assets.iapetusColor = iapetus.color;
     this.assets.iapetusNormal = iapetus.normal;
     this.assets.iapetusAo = iapetus.ao;
-    this.assets.saturnAudioBuffer = null;
-    this.assets.titanAudioBuffer = null;
-    this.assets.enceladusAudioBuffer = null;
-    this.assets.mimasAudioBuffer = null;
     this.assets.minorMoons = minorMoons;
     this.assets.models.pioneer11 = pioneerModel;
     this.assets.models.voyager1 = voyagerModel;

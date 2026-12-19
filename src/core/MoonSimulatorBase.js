@@ -8,6 +8,20 @@ import { WHITE_TEXTURE, FLAT_NORMAL_TEXTURE } from './MoonTextures.js';
 
 const DEG_TO_RAD = Math.PI / 180;
 
+function computeSurfaceRmsRadius(geometry) {
+  const positions = geometry?.attributes?.position;
+  if (!positions || positions.count === 0) return 0;
+
+  let sumSquares = 0;
+  for (let i = 0; i < positions.count; i += 1) {
+    const x = positions.getX(i);
+    const y = positions.getY(i);
+    const z = positions.getZ(i);
+    sumSquares += x * x + y * y + z * z;
+  }
+  return Math.sqrt(sumSquares / positions.count);
+}
+
 export class MoonSimulatorBase {
   constructor(scene, saturnSimulator, scaleFactor, config) {
     this.radius = toWebGLUnits(config.radiusKm, scaleFactor);
@@ -79,6 +93,84 @@ export class MoonSimulatorBase {
     if (this.shadowPosition) {
       this.mesh.getWorldPosition(this.shadowPosition);
     }
+  }
+
+  /**
+   * Sustituye la esfera procedural por la superficie de un GLB ya normalizada.
+   */
+  applySurfaceModel(
+    source,
+    {
+      match = () => true,
+      lastMatch = false,
+      useRmsRadius = false,
+      applyNormalMap = false,
+      colorWrapT = THREE.ClampToEdgeWrapping,
+      resetBaseColor = false
+    } = {}
+  ) {
+    if (!source) return;
+
+    const model = source.clone(true);
+    model.updateMatrixWorld(true);
+
+    let surfaceMesh = null;
+    model.traverse((child) => {
+      if (!child.isMesh || !match(child)) return;
+      if (lastMatch || !surfaceMesh) surfaceMesh = child;
+    });
+    if (!surfaceMesh?.geometry) return;
+
+    const geometry = surfaceMesh.geometry.clone();
+    delete geometry.parameters;
+    geometry.applyMatrix4(surfaceMesh.matrixWorld);
+    geometry.center();
+
+    let sourceRadius;
+    if (useRmsRadius) {
+      sourceRadius = computeSurfaceRmsRadius(geometry);
+    } else {
+      geometry.computeBoundingSphere();
+      sourceRadius = geometry.boundingSphere?.radius;
+    }
+    if (!sourceRadius) return;
+
+    const scale = this.radius / sourceRadius;
+    geometry.scale(scale, scale, scale);
+    geometry.computeBoundingSphere();
+
+    this.mesh.geometry.dispose();
+    this.mesh.geometry = geometry;
+    this.mesh.userData.textureFlipY = false;
+
+    const surfaceMaterial = Array.isArray(surfaceMesh.material)
+      ? surfaceMesh.material[0]
+      : surfaceMesh.material;
+
+    const colorTexture = surfaceMaterial?.map;
+    if (colorTexture) {
+      colorTexture.colorSpace = THREE.SRGBColorSpace;
+      colorTexture.wrapS = THREE.RepeatWrapping;
+      colorTexture.wrapT = colorWrapT;
+      colorTexture.needsUpdate = true;
+      this.mesh.material.uniforms.tColor.value = colorTexture;
+      if (resetBaseColor) {
+        this.mesh.material.uniforms.uBaseColor.value.set(1.0, 1.0, 1.0);
+      }
+    }
+
+    if (applyNormalMap) {
+      const normalTexture = surfaceMaterial?.normalMap;
+      if (normalTexture) {
+        normalTexture.colorSpace = THREE.LinearSRGBColorSpace;
+        normalTexture.wrapS = THREE.RepeatWrapping;
+        normalTexture.wrapT = THREE.RepeatWrapping;
+        normalTexture.needsUpdate = true;
+        this.mesh.material.uniforms.tNormal.value = normalTexture;
+      }
+    }
+
+    this.mesh.material.uniforms.tAo.value = WHITE_TEXTURE;
   }
 
   /**

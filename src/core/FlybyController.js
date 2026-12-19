@@ -42,6 +42,7 @@ export class FlybyController {
     this.profileIndex = 0;
     this.seed = 1;
     this.elapsedSeconds = 0;
+    this.notifyElapsed = 0;
     this.blendElapsed = 0;
     this.blendDuration = ENTRY_BLEND_SECONDS;
     this.currentPath = null;
@@ -112,6 +113,7 @@ export class FlybyController {
   }
 
   _notifyState() {
+    this.notifyElapsed = 0;
     this.onStateChange?.(this.getState());
   }
 
@@ -185,6 +187,7 @@ export class FlybyController {
 
     // Apply initial pose immediately for reduced-motion or first frame consistency
     if (this.reducedMotion) {
+      this.elapsedSeconds = pathData.durationSeconds * 0.18;
       this._applyPoseAt(0.18, 1.0);
     } else {
       this._applyPoseAt(0, 0);
@@ -442,7 +445,10 @@ export class FlybyController {
       return;
     }
 
-    this._notifyState();
+    this.notifyElapsed += rawDt;
+    if (this.notifyElapsed >= 0.1) {
+      this._notifyState();
+    }
   }
 
   dispose() {

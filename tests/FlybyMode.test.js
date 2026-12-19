@@ -193,6 +193,27 @@ describe('FlybyController', () => {
     flyby.dispose();
   });
 
+  it('starts reduced-motion flybys at 18% of the path without snapping back', () => {
+    const scene = new THREE.Scene();
+    const targetsByKey = createTargetsFixture();
+    const { camera, controller: cameraController } = createCameraControllerFixture();
+    const flyby = new FlybyController({
+      targetsByKey,
+      cameraController,
+      scene,
+      reducedMotion: true
+    });
+
+    const pathData = flyby.start('auto');
+    expect(flyby.elapsedSeconds).toBeCloseTo(pathData.durationSeconds * 0.18, 6);
+
+    const poseBefore = camera.position.clone();
+    flyby.update(0.05);
+    expect(flyby.elapsedSeconds).toBeGreaterThan(pathData.durationSeconds * 0.18);
+    expect(camera.position.distanceTo(poseBefore)).toBeLessThan(0.1);
+    flyby.dispose();
+  });
+
   it('supports single-moon selection, path regeneration, pause/resume OrbitControls handoff, reducedMotion, and stop', () => {
     const scene = new THREE.Scene();
     const targetsByKey = createTargetsFixture();

@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { CONSTANTS } from '../math/AstroScale.js';
 import { MoonSimulatorBase } from './MoonSimulatorBase.js';
-import { WHITE_TEXTURE } from './MoonTextures.js';
 import { random } from './Random.js';
 import plumeVert from '../shaders/plume.vert';
 import plumeFrag from '../shaders/plume.frag';
@@ -40,6 +39,8 @@ export class EnceladusSimulator extends MoonSimulatorBase {
     }
 
     this.ringSourcePosition = new THREE.Vector3();
+    this.lastMoonPosition = new THREE.Vector3();
+    this.hasLastMoonPosition = false;
     saturnSimulator.ringsMesh.material.uniforms.uEnceladusPosition.value = this.ringSourcePosition;
 
     // Permite congelar la pluma en capturas deterministas (fase C).
@@ -108,6 +109,27 @@ export class EnceladusSimulator extends MoonSimulatorBase {
   updatePlume(deltaTime) {
     if (this.frozen) return;
 
+    const moonDx = this.hasLastMoonPosition
+      ? this.ringSourcePosition.x - this.lastMoonPosition.x
+      : 0;
+    const moonDy = this.hasLastMoonPosition
+      ? this.ringSourcePosition.y - this.lastMoonPosition.y
+      : 0;
+    const moonDz = this.hasLastMoonPosition
+      ? this.ringSourcePosition.z - this.lastMoonPosition.z
+      : 0;
+    this.lastMoonPosition.copy(this.ringSourcePosition);
+    this.hasLastMoonPosition = true;
+
+    if (moonDx !== 0 || moonDy !== 0 || moonDz !== 0) {
+      for (let i = 0; i < this.maxParticles; i++) {
+        const j = i * 3;
+        this.positions[j] -= moonDx;
+        this.positions[j + 1] -= moonDy;
+        this.positions[j + 2] -= moonDz;
+      }
+    }
+
     this.plumeTime += deltaTime;
     this.plumeMaterial.uniforms.uTime.value = this.plumeTime;
 
@@ -173,47 +195,9 @@ export class EnceladusSimulator extends MoonSimulatorBase {
   }
 
   applyEnceladusModel(source) {
-    if (!source) return;
-
-    const model = source.clone(true);
-    model.updateMatrixWorld(true);
-
-    let surfaceMesh = null;
-    model.traverse((child) => {
-      if (!child.isMesh) return;
-      if (child.name === 'Enceladus' || child.material?.name === 'Enceladus') {
-        surfaceMesh = child;
-      }
+    this.applySurfaceModel(source, {
+      match: (child) => child.name === 'Enceladus' || child.material?.name === 'Enceladus',
+      lastMatch: true
     });
-    if (!surfaceMesh?.geometry) return;
-
-    const geometry = surfaceMesh.geometry.clone();
-    delete geometry.parameters;
-    geometry.applyMatrix4(surfaceMesh.matrixWorld);
-    geometry.center();
-    geometry.computeBoundingSphere();
-    const sourceRadius = geometry.boundingSphere?.radius;
-    if (!sourceRadius) return;
-
-    const scale = this.radius / sourceRadius;
-    geometry.scale(scale, scale, scale);
-    geometry.computeBoundingSphere();
-
-    this.mesh.geometry.dispose();
-    this.mesh.geometry = geometry;
-    this.mesh.userData.textureFlipY = false;
-
-    const surfaceMaterial = Array.isArray(surfaceMesh.material)
-      ? surfaceMesh.material[0]
-      : surfaceMesh.material;
-    const colorTexture = surfaceMaterial?.map;
-    if (colorTexture) {
-      colorTexture.colorSpace = THREE.SRGBColorSpace;
-      colorTexture.wrapS = THREE.RepeatWrapping;
-      colorTexture.wrapT = THREE.RepeatWrapping;
-      colorTexture.needsUpdate = true;
-      this.mesh.material.uniforms.tColor.value = colorTexture;
-    }
-    this.mesh.material.uniforms.tAo.value = WHITE_TEXTURE;
   }
 }

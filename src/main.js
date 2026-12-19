@@ -84,6 +84,7 @@ let instrumentLensState = null;
 let instrumentOpticsBtn = null;
 let instrumentOpticsState = null;
 let instrumentUiSignature = '';
+let instrumentReadoutAccumulator = 0;
 let vintageOpticsPass = null;
 const THEME_STORAGE_KEY = 'saturn-sim-theme';
 const clock = new THREE.Clock();
@@ -182,6 +183,11 @@ function setUiCollapsed(collapsed) {
   button.setAttribute('title', label);
 }
 
+function showBootstrapError(error) {
+  console.error('Error crítico durante el bootstrap:', error);
+  document.body.innerHTML = `<h2 style="color:red; text-align:center;">${t('error.bootstrap')}</h2>`;
+}
+
 async function bootstrapApp() {
   const uiToggleButton = document.getElementById('btn-toggle-ui');
   if (uiToggleButton) {
@@ -197,7 +203,12 @@ async function bootstrapApp() {
 
   // 1. Configuración base de Three.js
   const canvas = document.querySelector('#webgl-canvas');
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  } catch (error) {
+    showBootstrapError(error);
+    return;
+  }
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   // Fundamental para evitar que las texturas en sRGB se vean deslavadas
@@ -935,9 +946,29 @@ async function bootstrapApp() {
           await listener.context.resume();
         }
 
-        audioEnabled = !audioEnabled;
         if (audioEnabled) {
+          audioEnabled = false;
+          [
+            saturnSim.ambientSound,
+            titanSim.ambientSound,
+            enceladusSim.ambientSound,
+            mimasSim.ambientSound
+          ]
+            .filter(Boolean)
+            .forEach((sound) => {
+              if (sound.isPlaying) sound.pause();
+            });
+          updateAudioButton();
+          return;
+        }
+
+        try {
           await ensureAudioLoaded();
+        } catch (error) {
+          audioLoadPromise = null;
+          console.warn('Audio opcional no disponible:', error);
+          updateAudioButton();
+          return;
         }
 
         const ambientSounds = [
@@ -947,15 +978,16 @@ async function bootstrapApp() {
           mimasSim.ambientSound
         ].filter(Boolean);
 
-        if (audioEnabled) {
-          ambientSounds.forEach((sound) => {
-            if (!sound.isPlaying) sound.play();
-          });
-        } else {
-          ambientSounds.forEach((sound) => {
-            if (sound.isPlaying) sound.pause();
-          });
+        if (ambientSounds.length === 0) {
+          audioLoadPromise = null;
+          updateAudioButton();
+          return;
         }
+
+        audioEnabled = true;
+        ambientSounds.forEach((sound) => {
+          if (!sound.isPlaying) sound.play();
+        });
         updateAudioButton();
       });
     }
@@ -1045,13 +1077,14 @@ async function bootstrapApp() {
         itemBtn.type = 'button';
         itemBtn.className = 'time-history-item';
         itemBtn.dataset.date = dateStr;
-        itemBtn.setAttribute('role', 'listitem');
         itemBtn.textContent = dateStr;
         itemBtn.setAttribute('aria-label', `${t('time.historyJumpAria')}: ${dateStr}`);
 
         const isActive = dateStr === activeHistoryDate;
         itemBtn.classList.toggle('active', isActive);
-        itemBtn.setAttribute('aria-pressed', String(isActive));
+        if (isActive) {
+          itemBtn.setAttribute('aria-current', 'date');
+        }
 
         itemBtn.addEventListener('click', () => {
           jumpToDateString(dateStr);
@@ -1430,8 +1463,7 @@ async function bootstrapApp() {
         if (e2eMode) window.__E2E_READY__ = true;
       });
   } catch (error) {
-    console.error('Error crítico durante el bootstrap:', error);
-    document.body.innerHTML = `<h2 style="color:red; text-align:center;">${t('error.bootstrap')}</h2>`;
+    showBootstrapError(error);
   }
 }
 
@@ -1516,7 +1548,11 @@ function tick() {
 
     missionSim.pathGroup.visible = false;
     labelRenderer.domElement.style.visibility = 'hidden';
-    updateInstrumentReadout(opticalTarget);
+    instrumentReadoutAccumulator += deltaTime;
+    if (instrumentReadoutAccumulator >= 0.1) {
+      instrumentReadoutAccumulator = 0;
+      updateInstrumentReadout(opticalTarget);
+    }
   } else {
     if (missionSim) {
       missionSim.pathGroup.visible = true;

@@ -88,4 +88,20 @@ describe('SnapshotExporter - Captura JPL', () => {
     expect(text).toContain('2026-11-16 // 00:00:00 UTC');
     expect(text).toContain('[0.000, 0.000, 0.498] RS');
   });
+
+  it('debería ampliar el pie para que quepan las tres líneas en capturas 4K', () => {
+    const dom = createDomStub();
+    const textPositions = [];
+    dom.context.fillText = vi.fn((text, x, y) => textPositions.push(y));
+    globalThis.document = dom.documentStub;
+    const glCanvas = { width: 3840, height: 2160 };
+    const composer = { render: vi.fn(), renderer: { domElement: glCanvas } };
+    const camera = { position: new THREE.Vector3(0, 0, 3) };
+
+    const result = new SnapshotExporter().capture(composer, camera, {});
+
+    expect(dom.outputCanvas.height).toBeGreaterThan(2160 + 90);
+    expect(textPositions.every((y) => y < dom.outputCanvas.height)).toBe(true);
+    expect(Math.max(...textPositions) + 20).toBeLessThan(result.canvas.height);
+  });
 });

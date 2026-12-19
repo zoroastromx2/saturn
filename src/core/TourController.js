@@ -21,6 +21,7 @@ export class TourController {
     this.isPaused = false;
     this.currentIndex = 0;
     this.elapsedInStop = 0;
+    this.notifyElapsed = 0;
   }
 
   getTotalStopDuration(stop = this.getCurrentStop()) {
@@ -52,6 +53,7 @@ export class TourController {
   }
 
   _notifyState() {
+    this.notifyElapsed = 0;
     this.onStateChange?.(this.getState());
   }
 
@@ -165,6 +167,9 @@ export class TourController {
       return;
     }
 
-    this._notifyState();
+    this.notifyElapsed += dt;
+    if (this.notifyElapsed >= 0.1) {
+      this._notifyState();
+    }
   }
 }
