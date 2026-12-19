@@ -42,6 +42,8 @@ import {
   saveTimeHistory
 } from './core/TimeHistory.js';
 import { getLanguage, setLanguage, t } from './core/Localization.js';
+import { resolveLocalized } from './core/LocalizedText.js';
+import { setRandomSeed } from './core/Random.js';
 import { sliderPositionToScale, scaleToSliderPosition, formatTimeScale } from './math/TimeScale.js';
 import { VintageOpticsShader } from './shaders/VintageOpticsShader.js';
 import './style.css';
@@ -152,7 +154,10 @@ function updateInstrumentReadout(targetPosition) {
     instrumentName.textContent = `${config.instrumentName}${filterSuffix}`;
   }
   if (instrumentMissionName) {
-    instrumentMissionName.textContent = missionSim.activeMission.name;
+    instrumentMissionName.textContent = resolveLocalized(
+      missionSim.activeMission.name,
+      getLanguage()
+    );
   }
   if (instrumentDistance) {
     const distanceKm = camera.position.distanceTo(targetPosition) * saturnSim.scaleFactor;
@@ -243,13 +248,19 @@ async function bootstrapApp() {
     // 2. Fase 0: cargar los activos mínimos para el primer frame
     const maxAnisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
     const maxTextureSize = renderer.capabilities.maxTextureSize ?? null;
-    const urlQuality = new URLSearchParams(window.location.search).get('quality');
+    const params = new URLSearchParams(window.location.search);
+    const e2eMode = params.get('e2e') === '1';
     const qualityTier = resolveQualityTier({
       coarsePointer: window.matchMedia('(pointer: coarse)').matches,
       deviceMemory: navigator.deviceMemory ?? null,
       maxTextureSize,
-      override: urlQuality
+      override: params.get('quality')
     });
+
+    if (e2eMode) {
+      setRandomSeed(Number(params.get('seed')) || 20261116);
+      window.__E2E_READY__ = false;
+    }
 
     const loaderProgress = document.getElementById('loader-progress');
     let lastProgressBucket = -1;
@@ -279,7 +290,7 @@ async function bootstrapApp() {
     scene.background = new THREE.Color(0x02030a);
 
     // 3. Inyectar dependencias a los simuladores
-    simulationDate = new Date();
+    simulationDate = e2eMode ? new Date(Date.UTC(2026, 10, 16, 12, 0, 0)) : new Date();
     const initialDaysSinceJ2000 = getDaysSinceJ2000();
     saturnSim = new SaturnSimulator(scene, assets, listener);
     starfieldSim = new StarfieldSimulator(scene, assets.galacticMap, maxAnisotropy);
@@ -297,6 +308,11 @@ async function bootstrapApp() {
       listener
     );
     enceladusSim.update(initialDaysSinceJ2000);
+    if (e2eMode) {
+      // Una sola emisión sembrada y congelada: capturas reproducibles.
+      enceladusSim.update(initialDaysSinceJ2000, 0.016);
+      enceladusSim.frozen = true;
+    }
     mimasSim = new MimasSimulator(scene, saturnSim, saturnSim.scaleFactor, assets, listener);
     mimasSim.update(initialDaysSinceJ2000);
     tethysSim = new TethysSimulator(scene, saturnSim, saturnSim.scaleFactor, assets);
@@ -1114,14 +1130,14 @@ async function bootstrapApp() {
 
       titanSim.update(getDaysSinceJ2000());
       missionSim.update(getDaysSinceJ2000());
-      setTimeScale(100);
+      setTimeScale(e2eMode ? 0 : 100);
       followProbe = false;
       updateFollowButton();
       missionSim.frameMission();
       refreshInstrumentControls(true);
 
       if (missionDescription) {
-        missionDescription.textContent = `${mission.dateLabel} — ${mission.description}`;
+        missionDescription.textContent = `${mission.dateLabel} — ${resolveLocalized(mission.description, getLanguage())}`;
         missionDescription.hidden = false;
       }
       telemetryController?.refresh();
@@ -1239,7 +1255,9 @@ async function bootstrapApp() {
       }
 
       const activeMission = missionSim?.activeMission;
-      const missionName = activeMission?.name || 'FREE FLIGHT';
+      const missionName = activeMission
+        ? resolveLocalized(activeMission.name, getLanguage())
+        : 'FREE FLIGHT';
       let instrumentName = 'FREE ORBITAL CAM | HDR RAW';
 
       if (activeMission && cameraController.isInstrumentLocked) {
@@ -1297,6 +1315,11 @@ async function bootstrapApp() {
       hyperionSim.label.element.textContent = t('body.hyperion');
       iapetusSim.label.element.textContent = t('body.iapetus');
       comparisonMode.label.element.textContent = t('body.earth');
+      if (missionSim?.activeMission && missionDescription) {
+        const mission = missionSim.activeMission;
+        missionDescription.textContent = `${mission.dateLabel} — ${resolveLocalized(mission.description, getLanguage())}`;
+      }
+      missionSim?.refreshLanguage?.();
       setUiCollapsed(uiCollapsed);
       updateLabelsButton();
       updateOrbitsButton();
@@ -1353,6 +1376,8 @@ async function bootstrapApp() {
     const loaderUi = document.getElementById('loader');
     if (loaderUi) loaderUi.style.display = 'none';
 
+    if (e2eMode) setTimeScale(0);
+
     clock.start();
     tick();
 
@@ -1400,6 +1425,9 @@ async function bootstrapApp() {
       })
       .catch((error) => {
         console.warn('Error cargando activos en segundo plano:', error);
+      })
+      .finally(() => {
+        if (e2eMode) window.__E2E_READY__ = true;
       });
   } catch (error) {
     console.error('Error crítico durante el bootstrap:', error);

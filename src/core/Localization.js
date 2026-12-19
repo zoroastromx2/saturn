@@ -240,7 +240,7 @@ const translations = {
     'mission.option.voyager1': 'Voyager 1 · 1980',
     'mission.option.voyager2': 'Voyager 2 · 1981',
     'mission.option.cassiniInsertion': 'Cassini-Huygens · 2004',
-    'mission.option.huygens': 'Huygens at Titan · 2005',
+    'mission.option.huygens': 'Huygens on Titan · 2005',
     'mission.option.cassiniGrandFinale': 'Cassini · Grand Finale · 2017',
     'mission.follow': 'Follow probe',
     'mission.instrumentView': 'Optical Instrument View',
