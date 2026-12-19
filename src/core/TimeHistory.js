@@ -10,7 +10,11 @@ export function parseUtcDateString(dateStr) {
   const year = Number(match[1]);
   const month = Number(match[2]);
   const day = Number(match[3]);
-  const date = new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0));
+  if (year < 1) return null;
+
+  const date = new Date(0);
+  date.setUTCFullYear(year, month - 1, day);
+  date.setUTCHours(0, 0, 0, 0);
 
   if (
     Number.isNaN(date.getTime()) ||

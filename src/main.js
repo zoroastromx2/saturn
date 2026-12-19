@@ -338,7 +338,7 @@ async function bootstrapApp() {
     hyperionSim.update(initialDaysSinceJ2000);
     iapetusSim = new IapetusSimulator(scene, saturnSim, saturnSim.scaleFactor, assets);
     iapetusSim.update(initialDaysSinceJ2000);
-    fRingSim = new FRingSimulator(scene, saturnSim, saturnSim.scaleFactor);
+    fRingSim = new FRingSimulator(scene, saturnSim, saturnSim.scaleFactor, qualityTier);
     diffuseRingsSim = new DiffuseRingsSimulator(scene, saturnSim);
     if (assets.minorMoons?.length === 135) {
       minorMoonsSim = new MinorMoonsSimulator(scene, assets.minorMoons);

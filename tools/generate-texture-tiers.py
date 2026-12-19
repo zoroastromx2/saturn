@@ -16,7 +16,7 @@ Los archivos base del preset `high` no se duplican salvo que se recorten
 from __future__ import annotations
 
 import json
-import os
+from datetime import date
 from pathlib import Path
 
 from PIL import Image
@@ -70,7 +70,7 @@ def save_variant(image: Image.Image, path: Path, kind: str, quality: int | None)
 
 
 def main() -> None:
-    manifest = {"generatedAt": "2026-11-16", "tiers": {tier: {} for tier in TIERS}}
+    manifest = {"generatedAt": date.today().isoformat(), "tiers": {tier: {} for tier in TIERS}}
 
     for key, filename, caps, kind, quality in ASSETS:
         source_path = TEXTURES / filename

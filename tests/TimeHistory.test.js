@@ -18,6 +18,9 @@ describe('TimeHistory - Historial de máquina del tiempo', () => {
     expect(isValidDateString('2026-02-30')).toBe(false);
     expect(isValidDateString('not-a-date')).toBe(false);
     expect(isValidDateString('')).toBe(false);
+    expect(parseUtcDateString('0099-01-01')?.toISOString()).toBe('0099-01-01T00:00:00.000Z');
+    expect(isValidDateString('0000-01-01')).toBe(false);
+    expect(isValidDateString('0099-02-30')).toBe(false);
   });
 
   it('inserta fechas al inicio, evita duplicados y respeta el límite máximo', () => {

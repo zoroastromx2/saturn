@@ -11,3 +11,5 @@ index.html
 src/shaders/**/*.vert
 src/shaders/**/*.frag
 src/shaders/**/*.glsl
+# Generado por tools/generate-texture-tiers.py con formato JSON.
+src/data/TextureTiers.js

@@ -2,12 +2,13 @@ import * as THREE from 'three';
 import { CONSTANTS, toWebGLUnits } from '../math/AstroScale.js';
 import { random } from './Random.js';
 
-const ASTEROID_COUNT = 15000;
+const ASTEROID_COUNTS = { low: 4000, medium: 9000, high: 15000 };
 const ASTEROID_RADIUS_KM = 180;
 const KEPLERIAN_SPEED_FACTOR = 2.4;
 
 export class FRingSimulator {
-  constructor(scene, saturnSimulator, scaleFactor) {
+  constructor(scene, saturnSimulator, scaleFactor, tier = 'high') {
+    const asteroidCount = ASTEROID_COUNTS[tier] ?? ASTEROID_COUNTS.high;
     this.ringRadius = toWebGLUnits(CONSTANTS.SATURN.F_RING_RADIUS, scaleFactor);
     this.radialSpread = toWebGLUnits(CONSTANTS.SATURN.F_RING_WIDTH, scaleFactor) * 0.5;
     this.rockRadius = toWebGLUnits(ASTEROID_RADIUS_KM, scaleFactor);
@@ -28,12 +29,12 @@ export class FRingSimulator {
     positions.needsUpdate = true;
     geometry.computeVertexNormals();
 
-    const orbitRadii = new Float32Array(ASTEROID_COUNT);
-    const phases = new Float32Array(ASTEROID_COUNT);
-    const speeds = new Float32Array(ASTEROID_COUNT);
-    const scales = new Float32Array(ASTEROID_COUNT * 3);
+    const orbitRadii = new Float32Array(asteroidCount);
+    const phases = new Float32Array(asteroidCount);
+    const speeds = new Float32Array(asteroidCount);
+    const scales = new Float32Array(asteroidCount * 3);
 
-    for (let i = 0; i < ASTEROID_COUNT; i++) {
+    for (let i = 0; i < asteroidCount; i++) {
       const radius = this.ringRadius + (random() - 0.5) * this.radialSpread * 2.0;
       orbitRadii[i] = radius;
       phases[i] = random() * Math.PI * 2.0;
@@ -85,7 +86,7 @@ export class FRingSimulator {
     };
 
     this.material = material;
-    this.mesh = new THREE.InstancedMesh(geometry, material, ASTEROID_COUNT);
+    this.mesh = new THREE.InstancedMesh(geometry, material, asteroidCount);
     this.mesh.name = 'FRingAsteroids';
     this.mesh.boundingSphere = new THREE.Sphere(
       new THREE.Vector3(0, 0, 0),
