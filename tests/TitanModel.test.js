@@ -78,6 +78,7 @@ describe('Titan GLB - Superficie y escala orbital', () => {
     });
 
     expect(simulator.mesh.material.uniforms.tColor.value).toBe(texture);
+    expect(simulator.mesh.material.uniforms.tColor.value.wrapT).toBe(THREE.ClampToEdgeWrapping);
     expect(simulator.mesh.material.uniforms.uBaseColor.value.toArray()).toEqual([1, 1, 1]);
     expect(simulator.mesh.geometry.boundingSphere.radius).toBeCloseTo(simulator.radius, 6);
     expect(simulator.mesh.geometry.parameters).toBeUndefined();

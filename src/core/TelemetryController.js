@@ -138,12 +138,29 @@ const BODY_DATA = {
   }
 };
 
+const INSTRUMENT_TARGET_DATA = {
+  SATURN: { bodyName: 'Saturn', useBodyOrigin: true },
+  TITAN: { bodyName: 'Titan' },
+  ENCELADUS: { bodyName: 'Enceladus' },
+  TETIS: { bodyName: 'Tethys' },
+  RING_F: { bodyName: 'Saturn', label: 'RING F', useBodyOrigin: true },
+  VELOCITY_VECTOR: { bodyName: 'Saturn', label: 'VELOCITY VECTOR', useBodyOrigin: true }
+};
+
 export class TelemetryController {
-  constructor(camera, cameraController, scaleFactor, sunDirection = null, simulationDate = null) {
+  constructor(
+    camera,
+    cameraController,
+    scaleFactor,
+    sunDirection = null,
+    simulationDate = null,
+    instrumentTargetProvider = null
+  ) {
     this.camera = camera;
     this.cameraController = cameraController;
     this.scaleFactor = scaleFactor;
     this.simulationDate = simulationDate;
+    this.instrumentTargetProvider = instrumentTargetProvider;
     this.accumulatedTime = 0;
 
     this.sunDirection = (
@@ -178,9 +195,25 @@ export class TelemetryController {
 
   refresh() {
     const target = this.cameraController.currentTarget;
-    const targetName = target?.name || 'Saturn';
-    const body = BODY_DATA[targetName] || BODY_DATA.Saturn;
-    const targetPosition = target ? target.getWorldPosition(this.bodyWorldPosition) : null;
+    let targetName = target?.name || 'Saturn';
+    let targetPosition = target ? target.getWorldPosition(this.bodyWorldPosition) : null;
+    let targetLabel = null;
+    let body = BODY_DATA[targetName] || BODY_DATA.Saturn;
+
+    if (this.cameraController.isInstrumentLocked && this.instrumentTargetProvider) {
+      const instrumentTarget = this.instrumentTargetProvider();
+      const mapping = instrumentTarget ? INSTRUMENT_TARGET_DATA[instrumentTarget.targetKey] : null;
+      if (mapping) {
+        body = BODY_DATA[mapping.bodyName] || BODY_DATA.Saturn;
+        targetName = mapping.bodyName;
+        targetLabel = mapping.label ?? null;
+        if (mapping.useBodyOrigin || !instrumentTarget.position) {
+          targetPosition = null;
+        } else {
+          targetPosition = this.bodyWorldPosition.copy(instrumentTarget.position);
+        }
+      }
+    }
 
     // Saturno está en el origen; el resto de cuerpos usan su posición viva.
     const distanceToCore = targetPosition
@@ -200,7 +233,7 @@ export class TelemetryController {
       sunDistanceAu = kmToAU(this.sunPositionKm.distanceTo(this.bodyPositionKm));
     }
 
-    this.targetElement.innerText = t(body.labelKey);
+    this.targetElement.innerText = targetLabel || t(body.labelKey);
     if (this.simDateElement) {
       const currentSimDate =
         typeof this.simulationDate === 'function' ? this.simulationDate() : this.simulationDate;

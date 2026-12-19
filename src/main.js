@@ -90,6 +90,7 @@ const THEME_STORAGE_KEY = 'saturn-sim-theme';
 const clock = new THREE.Clock();
 const surfaceMountPosition = new THREE.Vector3();
 const enceladusWorldPosition = new THREE.Vector3();
+const instrumentTelemetryPosition = new THREE.Vector3();
 const MOBILE_UI_QUERY = '(max-width: 1024px), (pointer: coarse)';
 const J2000_EPOCH_MS = Date.UTC(2000, 0, 1, 12, 0, 0);
 const MS_PER_DAY = 86400000;
@@ -232,6 +233,7 @@ async function bootstrapApp() {
     reducedMotion = nextReduced;
     cameraController?.setReducedMotion(nextReduced);
     flybyController?.setReducedMotion(nextReduced);
+    tourController?.setReducedMotion(nextReduced);
   });
 
   composer = new EffectComposer(renderer);
@@ -348,7 +350,23 @@ async function bootstrapApp() {
       cameraController,
       saturnSim.scaleFactor,
       saturnSim.sunDirection,
-      () => simulationDate
+      () => simulationDate,
+      () => {
+        if (!cameraController?.isInstrumentLocked || !missionSim?.activeMission) return null;
+        const config = missionSim.getActiveOpticalConfig();
+        if (!config) return null;
+        const moonMeshes = {
+          TITAN: titanSim.mesh,
+          ENCELADUS: enceladusSim.mesh,
+          TETIS: tethysSim.mesh
+        };
+        const mesh = moonMeshes[config.targetKey];
+        if (mesh) {
+          mesh.getWorldPosition(instrumentTelemetryPosition);
+          return { targetKey: config.targetKey, position: instrumentTelemetryPosition };
+        }
+        return { targetKey: config.targetKey, position: null };
+      }
     );
     statsController = new StatsController(renderer);
     statsController.refresh();
@@ -521,6 +539,7 @@ async function bootstrapApp() {
         iapetus: iapetusSim.mesh
       },
       cameraController,
+      reducedMotion,
       onStopChange: () => {
         if (orbitPathsController && cameraController) {
           orbitPathsController.setActiveTarget(cameraController.currentTarget);
@@ -623,12 +642,14 @@ async function bootstrapApp() {
 
     if (tourBtn) {
       tourBtn.addEventListener('click', () => {
+        clearFollowProbe();
         flybyController?.stop();
         tourController.toggle();
       });
     }
     if (tourPrevBtn) {
       tourPrevBtn.addEventListener('click', () => {
+        clearFollowProbe();
         flybyController?.stop();
         tourController.prev();
       });
@@ -640,6 +661,7 @@ async function bootstrapApp() {
     }
     if (tourNextBtn) {
       tourNextBtn.addEventListener('click', () => {
+        clearFollowProbe();
         flybyController?.stop();
         tourController.next();
       });
@@ -652,18 +674,21 @@ async function bootstrapApp() {
 
     if (flybyBtn) {
       flybyBtn.addEventListener('click', () => {
+        clearFollowProbe();
         tourController?.stop();
         flybyController.toggle();
       });
     }
     if (flybyMoonSelector) {
       flybyMoonSelector.addEventListener('change', () => {
+        clearFollowProbe();
         tourController?.stop();
         flybyController.selectMoon(flybyMoonSelector.value);
       });
     }
     if (flybyPrevBtn) {
       flybyPrevBtn.addEventListener('click', () => {
+        clearFollowProbe();
         tourController?.stop();
         flybyController.prevMoon();
       });
@@ -675,12 +700,14 @@ async function bootstrapApp() {
     }
     if (flybyRegenerateBtn) {
       flybyRegenerateBtn.addEventListener('click', () => {
+        clearFollowProbe();
         tourController?.stop();
         flybyController.regeneratePath();
       });
     }
     if (flybyNextBtn) {
       flybyNextBtn.addEventListener('click', () => {
+        clearFollowProbe();
         tourController?.stop();
         flybyController.nextMoon();
       });
@@ -693,6 +720,7 @@ async function bootstrapApp() {
 
     if (saturnBtn) {
       saturnBtn.addEventListener('click', () => {
+        clearFollowProbe();
         tourController.stop();
         flybyController?.stop();
         cameraController.focusOn(saturnSim.saturnMesh, 3.0);
@@ -701,6 +729,7 @@ async function bootstrapApp() {
 
     if (earthBtn) {
       earthBtn.addEventListener('click', () => {
+        clearFollowProbe();
         tourController.stop();
         flybyController?.stop();
         comparisonMode.earthMesh.visible = true;
@@ -710,6 +739,7 @@ async function bootstrapApp() {
 
     if (titanBtn) {
       titanBtn.addEventListener('click', () => {
+        clearFollowProbe();
         tourController.stop();
         flybyController?.stop();
         cameraController.focusOn(titanSim.mesh, 5.0);
@@ -718,6 +748,7 @@ async function bootstrapApp() {
 
     if (enceladusBtn) {
       enceladusBtn.addEventListener('click', () => {
+        clearFollowProbe();
         tourController.stop();
         flybyController?.stop();
         cameraController.focusOn(enceladusSim.mesh, 5.0);
@@ -726,6 +757,7 @@ async function bootstrapApp() {
 
     if (mimasBtn) {
       mimasBtn.addEventListener('click', () => {
+        clearFollowProbe();
         tourController.stop();
         flybyController?.stop();
         cameraController.focusOn(mimasSim.mesh, 8.0, 0.0);
@@ -734,6 +766,7 @@ async function bootstrapApp() {
 
     if (tethysBtn) {
       tethysBtn.addEventListener('click', () => {
+        clearFollowProbe();
         tourController.stop();
         flybyController?.stop();
         cameraController.focusOn(tethysSim.mesh, 5.0);
@@ -742,6 +775,7 @@ async function bootstrapApp() {
 
     if (dioneBtn) {
       dioneBtn.addEventListener('click', () => {
+        clearFollowProbe();
         tourController.stop();
         flybyController?.stop();
         cameraController.focusOn(dioneSim.mesh, 5.0);
@@ -750,6 +784,7 @@ async function bootstrapApp() {
 
     if (rheaBtn) {
       rheaBtn.addEventListener('click', () => {
+        clearFollowProbe();
         tourController.stop();
         flybyController?.stop();
         cameraController.focusOn(rheaSim.mesh, 5.0);
@@ -758,6 +793,7 @@ async function bootstrapApp() {
 
     if (hyperionBtn) {
       hyperionBtn.addEventListener('click', () => {
+        clearFollowProbe();
         tourController.stop();
         flybyController?.stop();
         cameraController.focusOn(hyperionSim.mesh, 6.0);
@@ -766,6 +802,7 @@ async function bootstrapApp() {
 
     if (iapetusBtn) {
       iapetusBtn.addEventListener('click', () => {
+        clearFollowProbe();
         tourController.stop();
         flybyController?.stop();
         cameraController.focusOn(iapetusSim.mesh, 5.0);
@@ -774,6 +811,7 @@ async function bootstrapApp() {
 
     if (surfaceEnceladusBtn) {
       surfaceEnceladusBtn.addEventListener('click', () => {
+        clearFollowProbe();
         tourController.stop();
         flybyController?.stop();
         cameraController.landOnSurface(enceladusSim);
@@ -782,6 +820,7 @@ async function bootstrapApp() {
 
     if (surfaceMimasBtn) {
       surfaceMimasBtn.addEventListener('click', () => {
+        clearFollowProbe();
         tourController.stop();
         flybyController?.stop();
         cameraController.landOnSurface(mimasSim);
@@ -810,6 +849,11 @@ async function bootstrapApp() {
       followProbeBtn.setAttribute('aria-pressed', String(followProbe));
       followProbeBtn.classList.toggle('active', followProbe);
       if (followState) followState.textContent = t(followProbe ? 'state.on' : 'state.off');
+    };
+
+    const clearFollowProbe = () => {
+      followProbe = false;
+      updateFollowButton();
     };
 
     const updateAudioButton = () => {
@@ -1138,13 +1182,14 @@ async function bootstrapApp() {
 
       if (!missionKey) {
         missionSim.clearMission();
-        followProbe = false;
-        updateFollowButton();
+        clearFollowProbe();
         refreshInstrumentControls(true);
         if (missionDescription) {
           missionDescription.hidden = true;
           missionDescription.textContent = '';
         }
+        cameraController.focusOn(saturnSim.saturnMesh, 3.0);
+        telemetryController?.refresh();
         return;
       }
 
@@ -1161,8 +1206,7 @@ async function bootstrapApp() {
       titanSim.update(getDaysSinceJ2000());
       missionSim.update(getDaysSinceJ2000());
       setTimeScale(e2eMode ? 0 : 100);
-      followProbe = false;
-      updateFollowButton();
+      clearFollowProbe();
       missionSim.frameMission();
       refreshInstrumentControls(true);
 
@@ -1212,8 +1256,7 @@ async function bootstrapApp() {
         tourController?.stop();
         flybyController?.stop();
 
-        followProbe = false;
-        updateFollowButton();
+        clearFollowProbe();
 
         if (cameraController.isInstrumentLocked) {
           cameraController.exitInstrumentView();

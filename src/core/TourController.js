@@ -8,12 +8,14 @@ export class TourController {
     stops = DEFAULT_TOUR_STOPS,
     targetsByKey = {},
     cameraController = null,
+    reducedMotion = false,
     onStopChange = null,
     onStateChange = null
   } = {}) {
     this.stops = Array.isArray(stops) && stops.length > 0 ? stops : DEFAULT_TOUR_STOPS;
     this.targetsByKey = targetsByKey;
     this.cameraController = cameraController;
+    this.reducedMotion = Boolean(reducedMotion);
     this.onStopChange = onStopChange;
     this.onStateChange = onStateChange;
 
@@ -22,6 +24,10 @@ export class TourController {
     this.currentIndex = 0;
     this.elapsedInStop = 0;
     this.notifyElapsed = 0;
+  }
+
+  setReducedMotion(reduced) {
+    this.reducedMotion = Boolean(reduced);
   }
 
   getTotalStopDuration(stop = this.getCurrentStop()) {
@@ -155,7 +161,11 @@ export class TourController {
 
     this.elapsedInStop += dt;
 
-    if (!this.cameraController?.tween && typeof this.cameraController?.orbitTarget === 'function') {
+    if (
+      !this.reducedMotion &&
+      !this.cameraController?.tween &&
+      typeof this.cameraController?.orbitTarget === 'function'
+    ) {
       const driftSpeed = Number(stop.orbitDriftSpeed) || 0;
       if (driftSpeed !== 0) {
         this.cameraController.orbitTarget(driftSpeed * dt);

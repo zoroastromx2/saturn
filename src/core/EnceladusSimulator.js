@@ -193,7 +193,8 @@ export class EnceladusSimulator extends MoonSimulatorBase {
   applyEnceladusModel(source) {
     this.applySurfaceModel(source, {
       match: (child) => child.name === 'Enceladus' || child.material?.name === 'Enceladus',
-      lastMatch: true
+      lastMatch: true,
+      colorWrapT: THREE.RepeatWrapping
     });
   }
 }

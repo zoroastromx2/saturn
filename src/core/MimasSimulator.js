@@ -40,6 +40,9 @@ export class MimasSimulator extends MoonSimulatorBase {
   }
 
   applyMimasModel(source) {
-    this.applySurfaceModel(source, { applyNormalMap: true });
+    this.applySurfaceModel(source, {
+      applyNormalMap: true,
+      colorWrapT: THREE.RepeatWrapping
+    });
   }
 }

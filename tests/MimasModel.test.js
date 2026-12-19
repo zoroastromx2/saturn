@@ -85,6 +85,7 @@ describe('Mimas GLB - Superficie, texturas y escala orbital', () => {
     });
 
     expect(simulator.mesh.material.uniforms.tColor.value).toBe(colorTexture);
+    expect(simulator.mesh.material.uniforms.tColor.value.wrapT).toBe(THREE.RepeatWrapping);
     expect(simulator.mesh.material.uniforms.tNormal.value).toBe(normalTexture);
     expect(simulator.mesh.material.uniforms.tAo.value).toBe(WHITE_TEXTURE);
     expect(simulator.mesh.geometry.boundingSphere.radius).toBeCloseTo(simulator.radius, 6);

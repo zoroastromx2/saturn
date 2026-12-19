@@ -58,4 +58,26 @@ describe('TelemetryController - Fecha simulada y telemetría', () => {
     controller.update(0.06);
     expect(elements['telemetry-sim-date'].innerText).toBe('2026-01-01 00:01:05 UTC');
   });
+
+  it('muestra el cuerpo y la distancia correctos en vista de instrumento', () => {
+    const camera = new THREE.PerspectiveCamera();
+    camera.position.set(0, 0, 10);
+    const cameraController = { currentTarget: null, isInstrumentLocked: true };
+    const targetPosition = new THREE.Vector3(120, 0, 0);
+
+    const controller = new TelemetryController(
+      camera,
+      cameraController,
+      12000,
+      new THREE.Vector3(1, 0, 0),
+      null,
+      () => ({ targetKey: 'TITAN', position: targetPosition })
+    );
+
+    controller.refresh();
+
+    expect(elements['telemetry-target'].innerText).toBe('Titán');
+    expect(elements['telemetry-period'].innerText).not.toBe('—');
+    expect(elements['telemetry-altitude'].innerText).not.toBe('0 km');
+  });
 });

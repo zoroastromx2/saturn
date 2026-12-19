@@ -147,4 +147,26 @@ describe('TourCatalog & TourController', () => {
     expect(tour.isActive).toBe(false);
     expect(cameraController.cancelTransition).toHaveBeenCalledTimes(1);
   });
+
+  it('disables orbit drift while reduced motion is active', () => {
+    const cameraController = {
+      tween: null,
+      focusOn: vi.fn(),
+      cancelTransition: vi.fn(),
+      orbitTarget: vi.fn()
+    };
+    const tour = new TourController({
+      targetsByKey: createTargetsFixture(),
+      cameraController,
+      reducedMotion: true
+    });
+
+    tour.start(0);
+    tour.update(0.2);
+    expect(cameraController.orbitTarget).not.toHaveBeenCalled();
+
+    tour.setReducedMotion(false);
+    tour.update(0.2);
+    expect(cameraController.orbitTarget).toHaveBeenCalledTimes(1);
+  });
 });
