@@ -87,6 +87,7 @@ let instrumentUiSignature = '';
 let instrumentReadoutAccumulator = 0;
 let vintageOpticsPass = null;
 const THEME_STORAGE_KEY = 'saturn-sim-theme';
+const LANGUAGE_STORAGE_KEY = 'saturn-sim-language';
 const clock = new THREE.Clock();
 const surfaceMountPosition = new THREE.Vector3();
 const enceladusWorldPosition = new THREE.Vector3();
@@ -1419,7 +1420,13 @@ async function bootstrapApp() {
 
     if (languageBtn) {
       languageBtn.addEventListener('click', () => {
-        setLanguage(getLanguage() === 'es' ? 'en' : 'es');
+        const nextLanguage = getLanguage() === 'es' ? 'en' : 'es';
+        setLanguage(nextLanguage);
+        try {
+          localStorage.setItem(LANGUAGE_STORAGE_KEY, nextLanguage);
+        } catch {
+          // Ignorar errores de almacenamiento en entornos restringidos.
+        }
       });
     }
 
@@ -1444,8 +1451,18 @@ async function bootstrapApp() {
       // Usar el tema oscuro por defecto.
     }
 
+    let initialLanguage = 'es';
+    try {
+      const savedLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+      if (savedLanguage === 'es' || savedLanguage === 'en') {
+        initialLanguage = savedLanguage;
+      }
+    } catch {
+      // Usar español por defecto.
+    }
+
     applyTheme(currentTheme);
-    setLanguage('es');
+    setLanguage(initialLanguage);
 
     // 7. Iniciar el bucle de renderizado solo cuando todo está listo
     window.addEventListener('resize', onWindowResize);

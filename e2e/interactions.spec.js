@@ -88,6 +88,19 @@ test.describe('interacciones del HUD', () => {
     await expect(page.locator('#time-history-list [data-date="2004-07-01"]')).toBeVisible();
   });
 
+  test('el idioma se conserva tras recargar', async ({ page }) => {
+    await page.goto('/?quality=low');
+    await expect(page.locator('#loader')).toBeHidden({ timeout: 45_000 });
+
+    await page.click('#btn-toggle-language');
+    await expect(page.locator('option[value="huygens"]')).toHaveText('Huygens on Titan · 2005');
+
+    await page.reload();
+    await expect(page.locator('#loader')).toBeHidden({ timeout: 45_000 });
+    await expect(page.locator('option[value="huygens"]')).toHaveText('Huygens on Titan · 2005');
+    await expect(page.locator('#btn-toggle-language')).toHaveAttribute('data-active-lang', 'en');
+  });
+
   test('la captura JPL descarga un PNG', async ({ page }) => {
     await page.goto('/?quality=low');
     await expect(page.locator('#loader')).toBeHidden({ timeout: 45_000 });

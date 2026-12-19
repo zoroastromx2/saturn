@@ -132,17 +132,23 @@ function measureGroup(dir) {
 
 function measureBundle() {
   const dist = path.join(ROOT, 'dist');
-  if (!fs.existsSync(dist)) return 0;
-  let total = fs.statSync(path.join(dist, 'index.html')).size;
+  const indexFile = path.join(dist, 'index.html');
+  if (!fs.existsSync(indexFile)) return null;
+  let initial = fs.statSync(indexFile).size;
+  let deferred = 0;
   const assets = path.join(dist, 'assets');
   if (fs.existsSync(assets)) {
     for (const entry of fs.readdirSync(assets, { withFileTypes: true })) {
-      if (entry.isFile() && /\.(js|css)$/.test(entry.name)) {
-        total += fs.statSync(path.join(assets, entry.name)).size;
+      if (!entry.isFile()) continue;
+      const size = fs.statSync(path.join(assets, entry.name)).size;
+      if (/\.wasm$/.test(entry.name) || /^draco/.test(entry.name)) {
+        deferred += size;
+      } else if (/\.(js|css)$/.test(entry.name)) {
+        initial += size;
       }
     }
   }
-  return total;
+  return { initial, deferred };
 }
 
 function reportTier(tier, manifest, { detail = false } = {}) {
@@ -150,10 +156,14 @@ function reportTier(tier, manifest, { detail = false } = {}) {
   const phase0Textures = textures.filter((texture) => texture.phase === 0);
   const phase1Textures = textures.filter((texture) => texture.phase === 1);
   const bundle = measureBundle();
+  const bundleInitial = bundle?.initial ?? 0;
+  const bundleDeferred = bundle?.deferred ?? 0;
   const deferredBytes =
     DEFERRED_GROUPS.reduce((sum, group) => sum + measureGroup(group.dir), 0) +
-    phase1Textures.reduce((sum, texture) => sum + texture.bytes, 0);
-  const initialBytes = phase0Textures.reduce((sum, texture) => sum + texture.bytes, 0) + bundle;
+    phase1Textures.reduce((sum, texture) => sum + texture.bytes, 0) +
+    bundleDeferred;
+  const initialBytes =
+    phase0Textures.reduce((sum, texture) => sum + texture.bytes, 0) + bundleInitial;
   const totalBytes = initialBytes + deferredBytes;
   const vramMb = textures.reduce((sum, texture) => sum + texture.vram, 0) / MB;
 
@@ -164,7 +174,8 @@ function reportTier(tier, manifest, { detail = false } = {}) {
         `  fase ${texture.phase}  ${texture.key.padEnd(14)} ${String(texture.width ?? '?').padStart(5)}×${String(texture.height ?? '?').padEnd(5)} ${(texture.bytes / 1024).toFixed(0).padStart(6)} kB  ~${(texture.vram / MB).toFixed(0)} MB VRAM`
       );
     }
-    console.log(`  bundle cliente: ${(bundle / MB).toFixed(2)} MB`);
+    console.log(`  bundle cliente: ${(bundleInitial / MB).toFixed(2)} MB`);
+    console.log(`  decodificador diferido: ${(bundleDeferred / MB).toFixed(2)} MB`);
     console.log(`  diferido (modelos/audio/datos): ${(deferredBytes / MB).toFixed(2)} MB`);
   }
 
@@ -177,9 +188,19 @@ function main() {
   const requestedTier = tierIndex >= 0 ? args[tierIndex + 1] : null;
   const check = args.includes('--check');
   const manifest = readManifest();
+  const hasDist = fs.existsSync(path.join(ROOT, 'dist', 'index.html'));
 
   if (!manifest) {
     console.warn('Aviso: public/textures/tiers.json no existe; se miden solo los archivos base.');
+  }
+  if (!hasDist) {
+    console.warn(
+      'Aviso: dist/index.html no existe; ejecuta `npm run build` antes de medir el bundle.'
+    );
+    if (check) {
+      console.error('\nNo se puede ejecutar --check sin dist/ construido.');
+      process.exit(1);
+    }
   }
 
   const tiers = requestedTier ? [requestedTier] : ['low', 'medium', 'high'];

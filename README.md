@@ -32,7 +32,7 @@ npm run dev        # Vite en http://localhost:3000
 npm run build      # Build estático en dist/
 npm run preview    # Sirve dist/ en local
 npm test           # 190 pruebas de Vitest
-npm run test:e2e   # 12 pruebas de humo en Chromium (npx playwright install chromium)
+npm run test:e2e   # 13 pruebas de humo en Chromium (npx playwright install chromium)
 npm run test:visual # 5 capturas de regresión visual
 ```
 
@@ -58,5 +58,6 @@ Las variantes se versionan; solo hay que regenerarlas si cambian los originales 
 
 ```bash
 python tools/generate-texture-tiers.py   # public/textures/{low,medium,high} + tiers.json
+npm run build                            # genera dist/ para medir el bundle cliente
 node tools/asset-report.mjs              # transferencia inicial y VRAM por preset
 ```
